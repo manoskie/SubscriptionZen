@@ -117,4 +117,11 @@ public class SubscriptionService {
     public double getMonthlyExpense(int userId) throws SQLException {
         return subscriptionDAO.getMonthlyExpense(userId);
     }
+
+    /**
+     * Calls the stored function to get active subscription count for a user.
+     */
+    public int getSubscriptionCount(int userId) throws SQLException {
+        return subscriptionDAO.getSubscriptionCount(userId);
+    }
 }

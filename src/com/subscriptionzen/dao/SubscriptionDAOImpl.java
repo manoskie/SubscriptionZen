@@ -187,6 +187,33 @@ public class SubscriptionDAOImpl extends BaseDAO implements SubscriptionDAO {
         }
     }
 
+    /**
+     * Calls the stored function fn_get_subscription_count.
+     * Functions are typically called via SELECT.
+     */
+    @Override
+    public int getSubscriptionCount(int userId) throws SQLException {
+        String sql = "SELECT fn_get_subscription_count(?)";
+        Connection conn = null;
+        PreparedStatement pstmt = null;
+        ResultSet rs = null;
+        try {
+            conn = DatabaseConfig.getConnection();
+            pstmt = conn.prepareStatement(sql);
+            pstmt.setInt(1, userId);
+            rs = pstmt.executeQuery();
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+            return 0;
+        } catch (SQLException e) {
+            System.err.println("[ERROR] Failed to get subscription count via function: " + e.getMessage());
+            throw e;
+        } finally {
+            closeResources(conn, pstmt, rs);
+        }
+    }
+
     // ── Helper ──────────────────────────────────────────────
     private Subscription mapResultSet(ResultSet rs) throws SQLException {
         return new Subscription(

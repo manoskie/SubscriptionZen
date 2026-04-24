@@ -57,7 +57,7 @@ public class Main {
                     case 6: monthlyExpenseReport(); break;
                     case 0:
                         running = false;
-                        System.out.println("\nGoodbye! Keep your subscriptions zen. 🧘");
+                        System.out.println("\nGoodbye! Keep your subscriptions zen.");
                         break;
                     default:
                         System.out.println("[!] Invalid option. Please try again.");
@@ -547,10 +547,12 @@ public class Main {
         int userId = readIntSafe("  Enter User ID: ");
         try {
             double total = subscriptionService.getMonthlyExpense(userId);
+            int count = subscriptionService.getSubscriptionCount(userId);
             System.out.println("\n  ╔═══════════════════════════════════╗");
             System.out.println("  ║   Monthly Expense Report          ║");
             System.out.println("  ╠═══════════════════════════════════╣");
             System.out.println("  ║   User ID : " + StringUtils.padRight(String.valueOf(userId), 20) + "  ║");
+            System.out.println("  ║   Active Subs: " + StringUtils.padRight(String.valueOf(count), 18) + "  ║");
             System.out.println("  ║   Total   : Rs. " + StringUtils.padRight(String.format("%.2f", total), 16) + "  ║");
             System.out.println("  ╚═══════════════════════════════════╝");
         } catch (SQLException e) {

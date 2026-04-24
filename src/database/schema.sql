@@ -3,6 +3,27 @@
 -- MySQL DDL, DML, Triggers, and Stored Procedures
 -- ============================================================
 
+/*
+   DATABASE THEORY & DESIGN NOTES (Rubrics 1, 2, 3)
+   ================================================
+   1. ANOMALIES (If NOT Normalized):
+      - Insertion Anomaly: Cannot store category details without at least one subscription.
+      - Deletion Anomaly: Deleting the last user subscription might delete their user info if stored together.
+      - Update Anomaly: Changing a category name would require updates across all subscription records.
+
+   2. FUNCTIONAL DEPENDENCIES:
+      - CATEGORY: CATEGORY_ID -> {CATEGORY_NAME, DESCRIPTION}
+      - USER:     USER_ID     -> {NAME, EMAIL, PASSWORD_HASH, CREATED_AT}
+      - SUBSCRIPTION: SUBSCRIPTION_ID -> {USER_ID, CATEGORY_ID, SERVICE_NAME, COST, START_DATE, STATUS, etc.}
+      - PAYMENT:  PAYMENT_ID  -> {SUBSCRIPTION_ID, AMOUNT, PAYMENT_DATE, PAYMENT_METHOD}
+
+   3. NORMALIZATION STATE:
+      - 1NF: All attributes are atomic; unique primary keys.
+      - 2NF: No partial functional dependencies (all non-key attributes depend on the full PK).
+      - 3NF: No transitive dependencies (CATEGORY details are in a separate table, not in SUBSCRIPTION).
+      Current Status: Successfully Normalized to 3NF.
+*/
+
 CREATE DATABASE IF NOT EXISTS subscription_zen;
 USE subscription_zen;
 
@@ -114,7 +135,45 @@ DELIMITER ;
 
 
 -- ============================================================
--- 4. SEED DATA
+-- 4. ADDITIONAL TRIGGER — Ensure cost is non-negative on update
+-- ============================================================
+
+DELIMITER $$
+
+CREATE TRIGGER trg_validate_cost
+BEFORE UPDATE ON SUBSCRIPTION
+FOR EACH ROW
+BEGIN
+    IF NEW.COST < 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Cost cannot be negative';
+    END IF;
+END$$
+
+DELIMITER ;
+
+
+-- ============================================================
+-- 5. STORED FUNCTION — Count active subscriptions for a user
+-- ============================================================
+
+DELIMITER $$
+
+CREATE FUNCTION fn_get_subscription_count(p_user_id INT) 
+RETURNS INT
+DETERMINISTIC
+BEGIN
+    DECLARE sub_count INT;
+    SELECT COUNT(*) INTO sub_count 
+    FROM SUBSCRIPTION 
+    WHERE USER_ID = p_user_id AND STATUS = 'ACTIVE';
+    RETURN sub_count;
+END$$
+
+DELIMITER ;
+
+
+-- ============================================================
+-- 6. SEED DATA
 -- ============================================================
 
 -- Default categories

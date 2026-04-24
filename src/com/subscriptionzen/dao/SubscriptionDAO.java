@@ -26,4 +26,9 @@ public interface SubscriptionDAO {
      * Calls the stored procedure sp_get_monthly_expense to get total monthly expense.
      */
     double getMonthlyExpense(int userId) throws SQLException;
+
+    /**
+     * Calls the stored function fn_get_subscription_count to get active subscription count.
+     */
+    int getSubscriptionCount(int userId) throws SQLException;
 }
